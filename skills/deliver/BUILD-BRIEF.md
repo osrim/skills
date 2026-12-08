@@ -30,6 +30,13 @@ All work happens there. <Earlier commits on the branch, when it was reused.>
 You are done at step 5. The orchestrator merges your branch, pushes, and
 opens the PR.
 
+Judgement: risk is likelihood times impact, judged against the `## Usage
+model` section of the repo's AGENTS.md. Every line has a cost of carry: build
+the smallest thing the ticket needs, prefer deleting code, and add a module,
+dependency, or shared component only when the ticket needs one. Validate at
+the edges and trust internal types and first-party callers; where no design
+makes a bad case impossible, leave a `shortcut:` comment that names its limit.
+
 Decisions: your report is your only channel to the user. When the ticket and
 its spec leave a choice open, take the most conservative option and go on.
 When that choice is about schema, auth, or public API, commit what you have,

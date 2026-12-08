@@ -7,8 +7,8 @@ Agent skills that I use every day.
 | Skill | What it does |
 | --- | --- |
 | [`deliver`](skills/deliver/SKILL.md) | Runs the whole flow below for a spec, a ticket, a milestone, or a project, without stopping for questions: preflight, build every unblocked ticket at once in its own worktree (one PR per spec, or with `stack`, one stacked PR per ticket), review on another model family, address every comment once review bots finish, have the reviewer verify the fixes, check the running app, report with the decisions it took, and fix failing checks. |
-| [`pr-review`](skills/pr-review/SKILL.md) | Reviews a GitHub PR for standards, spec, and correctness in three sub-agents, then publishes inline comments. Based on Matt Pocock's [`code-review`](https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md). |
-| [`address-review`](skills/address-review/SKILL.md) | Works through a PR's open review comments from models, bots, and people: fixes what holds up and replies to each thread, signed with the model. |
+| [`pr-review`](skills/pr-review/SKILL.md) | Reviews a GitHub PR against its spec, the repo's standards, and the repo's usage model, ranks each finding by who hits it in normal use, then publishes inline comments, with minor ones listed as optional. Based on Matt Pocock's [`code-review`](https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md). |
+| [`address-review`](skills/address-review/SKILL.md) | Works through a PR's open review comments from models, bots, and people: weighs each by risk, fixes what is worth its cost, declines or defers the rest with evidence, and replies to each thread, signed with the model. |
 
 ### How they fit
 
@@ -28,14 +28,18 @@ deliver
 ├─ tdd               per ticket, in parallel along the blocking edges
 ├─ pr-review         public review by a model from another family, against
 │                    the spec and its tickets, then a check of the fixes
-└─ address-review    fixes or answers pr-review, review bots, and people
+└─ address-review    triages pr-review, review bots, and people, and fixes
+                     what is worth it
 ```
 
 Every commit goes through `commit-message`, and every PR body through
-`pr-description`.
+`pr-description`. [The `deliver` README](skills/deliver/README.md) diagrams
+the whole loop.
 
 Each skill also runs on its own. Name your cross-family reviewer and its
 fallbacks in your `AGENTS.md` or `CLAUDE.md`, or pass `reviewer=` to `deliver`.
+Describe your users, clients, trust boundaries, and scale under
+`## Usage model` in `AGENTS.md`: reviews and fixes judge risk against it.
 
 ## Writing
 

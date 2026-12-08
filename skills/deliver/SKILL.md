@@ -13,7 +13,7 @@ Arguments: `$ARGUMENTS`
 - `stack`: one PR per ticket, each based on the one below it, so the user can review and merge a spec layer by layer. Without it, each spec gets one PR.
 - `reviewer=`: the cross-family reviewers, in the order to try them. Empty: the reviewer and the fallbacks the user's instructions name (`AGENTS.md`, `CLAUDE.md`).
 
-You are the **orchestrator**. Each spec's tickets build in parallel and land on one **integration branch**, with one PR, or with `stack`, one PR per ticket. Every PR then gets a public `pr-review` by a model from a **different family** than the one that built it (Claude, GPT, Gemini: the provider that serves the model does not count). `address-review` fixes or answers every open comment, from that reviewer, from review bots, and from humans. The reviewer then verifies the fixes.
+You are the **orchestrator**. Each spec's tickets build in parallel and land on one **integration branch**, with one PR, or with `stack`, one PR per ticket. Every PR then gets a public `pr-review` by a model from a **different family** than the one that built it (Claude, GPT, Gemini: the provider that serves the model does not count). `address-review` triages every open comment, and the reviewer verifies the fixes.
 
 The user's request authorizes creating branches and worktrees, pushing, opening PRs, moving tickets to In Progress, and everything `pr-review` and `address-review` authorize. Merging stays with the user.
 
@@ -24,7 +24,7 @@ With one ticket in the run, you do the work yourself, following the brief a sub-
 ## Run rules
 
 - **Wait by ending the turn.** After you start background work or a PR watch, end the turn; its completion brings you back. Every turn you take starts work, acts on a result, or reports one. When the harness cannot run a sub-agent in the background, run it in the foreground.
-- **Decide and record.** The user is away after step 1: put no question to them. When a choice comes up that the tickets and specs leave open, take the recommended or most conservative option and append it to `<notes>/decisions.md` as the PR or ticket, the question, the option taken, and what the alternative changes. You alone write that file, from the sub-agents' reports.
+- **Decide and record.** The user is away after step 1: put no question to them. When a choice comes up that the tickets and specs leave open, take the recommended or most conservative option and append it to `<notes>/decisions.md` as the PR or ticket, the question, the option taken, and what the alternative changes. You alone write that file, from the sub-agents' reports. A review comment is not such a choice: `address-review` triages it.
 - **Park on schema, auth, or public API.** A choice in one of those areas that the tickets and specs leave open goes under `## Needs your answer` in `decisions.md` with a recommendation. Its ticket and every ticket it blocks leave the frontier, or its comment stays unreplied, and the rest of the run goes on.
 - **Covering checks.** Builders and fix rounds run only the typecheck, the lint, and the tests that exercise the changed files. CI runs the full suite on every push, and step 9 fixes what it finds.
 - **Fall back.** When a provider reports a usage limit, start the remaining sub-agents on the model fallback the user's instructions name, and check that the reviewer is still a different family from the builder. When a reviewer fails, retry it once, then move to the next reviewer on the list.
@@ -55,7 +55,7 @@ For each PR, once its review is in, dispatch a sub-agent with [ADDRESS-BRIEF.md]
 
 ## 5. Verify the fixes
 
-For each PR whose head moved since the reviewer's review, start the reviewer with [REVIEW-BRIEF.md](REVIEW-BRIEF.md) and its verify line. `pr-review` checks the fix diff alone, and reviews in full only after a P0 or P1 finding or a fix outside the reviewed files. When it publishes new findings, run step 4 once more for that PR. Leave any later review to the user. The step is done when the reviewer has verified each moved PR, or its error is recorded.
+For each PR whose head moved since the reviewer's review, or whose reviewer threads got a reply, start the reviewer with [REVIEW-BRIEF.md](REVIEW-BRIEF.md) and its verify line. When it publishes new findings or leaves threads open, run step 4 once more for that PR. Leave any later review to the user. The step is done when the reviewer has verified each such PR, or its error is recorded.
 
 ## 6. Level with the base
 
@@ -78,7 +78,7 @@ The step is done when every PR has a dev server URL, or the exact command when t
 
 ## 8. Report
 
-Report without waiting for CI. For each integration branch, give its PRs (with `stack`, in merge order), their worktrees, the dev server URL, and a table of ticket, parent spec, state (merged, parked, failed, or waiting on a look), and merge commit. For each PR, give the reviewer and its findings per priority, the `address-review` outcomes (fix, decline, answer), the verification result, and the checks (passed, pending, or failed, from `gh pr checks <pr>`). Then list what waits on the user:
+Report without waiting for CI. For each integration branch, give its PRs (with `stack`, in merge order), their worktrees, the dev server URL, and a table of ticket, parent spec, state (merged, parked, failed, or waiting on a look), and merge commit. For each PR, give the reviewer and its findings per priority, the `address-review` outcomes (fix, decline, defer, answer) and the optional findings left for the user, the verification result, and the checks (passed, pending, or failed, from `gh pr checks <pr>`). Then list what waits on the user:
 
 - The manual checklist from step 7.
 - Requested human reviewers who have not reviewed, bots that timed out, failed checks, and recorded conflicts.
