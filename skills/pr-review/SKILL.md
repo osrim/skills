@@ -101,11 +101,11 @@ On failure, report what was published and what remains, and keep the prepared co
 
 ## Verify fixes
 
-With `verify=<sha>`, pin the **fix diff**, `git diff <sha>..<head>`, beside the reviewed diff, `git diff <base>...<sha>`. Run the whole review on the new head, steps 2 to 6, when a finding of your review of `<sha>` was P0 or P1, or when the fix diff changes a file the reviewed diff does not. Otherwise you judge the fix:
+With `verify=<sha>`, pin the **fix diff**, `git diff <sha>..<head>`, beside the reviewed diff, `git diff <base>...<sha>`.
 
-1. For each thread your review of `<sha>` opened, read the replies and the fix diff. Resolve the thread (GraphQL `resolveReviewThread`) when the fix removes the case you named, or when the evidence of a decline or a deferral holds. Otherwise reply on the thread, opening with the signature, with the case that still fails.
-2. Check what the fix broke: behavior that worked at `<sha>` and fails now, or a P0 or P1 the fix adds. Verify each as in step 4. New P2 and P3 edges inside the fix code are not findings.
-3. Publish as in step 6: one review on the new head, with the new findings or `Fixes verified on <short head sha>.`
+1. For each thread your review of `<sha>` opened, read the replies and the fix diff. Resolve the thread (GraphQL `resolveReviewThread`) when the fix removes the case you named, or when the evidence of a decline or a deferral holds. Otherwise reply on the thread: the signature, then `Still open: <the case that still fails>`.
+2. When a finding of your review of `<sha>` was P0 or P1, or the fix diff changes a non-test file the reviewed diff does not, review the whole new head, steps 2 to 5. Otherwise check what the fix broke: behavior that worked at `<sha>` and fails now, or a P0 or P1 the fix adds. Verify each as in step 4. New P2 and P3 edges inside the fix code are not findings.
+3. Publish as in step 6: one review on the new head, with the new findings and the count of threads still open, or `Fixes verified on <short head sha>.` when every thread is resolved and nothing is new.
 
 With `draft`, return the thread outcomes and the new findings, and publish nothing. Report the threads resolved, the threads still open, and the new findings.
 

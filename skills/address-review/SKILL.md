@@ -15,7 +15,7 @@ Without `draft`, the user's request authorizes committing and pushing fixes to t
 
 ## Signature
 
-The signature opens every reply this skill posts and every `pr-review` review body:
+The signature opens every reply and comment this skill posts, and every `pr-review` review body:
 
 ```text
 🤖 <your model display name>
@@ -34,11 +34,11 @@ Check out the PR's head branch, level with its remote. Use an isolated checkout 
 
 A review bot is still reviewing when it has a pending check or an in-progress comment on the head SHA. Wait until each one has posted or its check has completed, up to 15 minutes, using the harness's PR watch when it has one, otherwise checking every minute, and record each bot that timed out. Then collect.
 
-Skip a thread whose latest comment opens with the signature (an earlier answer), and a review body that a later signed PR comment already answers. Set apart for the owner the **optional** findings that no signed PR comment lists yet: a `pr-review` body's optional P3s, and comments marked as nits or non-blocking (`Nit:`, `non-blocking`, CodeRabbit's nitpicks). Everything else is the work list. With no work list and no optional findings, report that and stop.
+Skip a thread whose latest comment opens with the signature (an earlier answer), unless it goes on `Still open:` (a `pr-review` verify reply), and a review body that a later signed PR comment already answers. Set the **optional** findings apart for the owner: a `pr-review` body's optional P3s, and comments marked as nits or non-blocking (`Nit:`, `non-blocking`, CodeRabbit's nitpicks). Step 4 lists the ones no signed PR comment lists yet. Everything else is the work list. With no work list and nothing to list, report that and stop.
 
 ## 2. Decide each comment
 
-Check each claim yourself: the reviewer's priority and confidence are not evidence. Risk is likelihood times impact, judged against the `## Usage model` section of the repo's `AGENTS.md`, and every line has a cost of carry: a fix must cost less than the risk it removes, so Decline and Defer are normal outcomes.
+Check each claim yourself: the reviewer's priority and confidence are not evidence. Risk is likelihood times impact, judged against the `## Usage model` section of the repo's `AGENTS.md`, or without one, the load the review assumed, and every line has a cost of carry: a fix must cost less than the risk it removes, so Decline and Defer are normal outcomes.
 
 Give every comment on the work list one outcome, with its evidence: code path, rule, spec line, or check output. Comments that raise the same issue share one fix, and each gets its own reply.
 

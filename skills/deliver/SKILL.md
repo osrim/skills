@@ -55,7 +55,7 @@ For each PR, once its review is in, dispatch a sub-agent with [ADDRESS-BRIEF.md]
 
 ## 5. Verify the fixes
 
-For each PR whose head moved since the reviewer's review, start the reviewer with [REVIEW-BRIEF.md](REVIEW-BRIEF.md) and its verify line. When it publishes new findings, run step 4 once more for that PR. Leave any later review to the user. The step is done when the reviewer has verified each moved PR, or its error is recorded.
+For each PR whose head moved since the reviewer's review, or whose reviewer threads got a reply, start the reviewer with [REVIEW-BRIEF.md](REVIEW-BRIEF.md) and its verify line. When it publishes new findings or leaves threads open, run step 4 once more for that PR. Leave any later review to the user. The step is done when the reviewer has verified each such PR, or its error is recorded.
 
 ## 6. Level with the base
 
