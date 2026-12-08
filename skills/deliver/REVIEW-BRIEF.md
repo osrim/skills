@@ -14,6 +14,6 @@ the review.
 The checks that need a running app run once per PR, later, owned by
 <owner from preflight.md>. Drop a finding that says they are missing.
 
-Report: the review URL, the head SHA reviewed, and the finding count per axis
-and per priority.
+Report: the review URL, the head SHA reviewed, and the finding count per
+priority, optional P3s included.
 ```

@@ -10,9 +10,11 @@ review bots still reviewing.
 
 Give a comment the Ask outcome only when its decision is about schema, auth,
 or public API. For any other decision that belongs to the user, take the
-option you recommend and report it as a decision.
+option you recommend and report it as a decision. A P2 or P3 whose fix needs
+a new module, dependency, or shared component is a Defer.
 
-Report: the count per outcome, the pushed commits, the files the fixes
-touched, the bots that timed out, each decision as "question, option taken,
-what the alternative changes", and the open questions.
+Report: the count per outcome, the optional findings left for the user, the
+pushed commits, the files the fixes touched, the bots that timed out, each
+decision as "question, option taken, what the alternative changes", and the
+open questions.
 ```
