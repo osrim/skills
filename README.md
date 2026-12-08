@@ -33,7 +33,8 @@ deliver
 ```
 
 Every commit goes through `commit-message`, and every PR body through
-`pr-description`.
+`pr-description`. [The `deliver` README](skills/deliver/README.md) diagrams
+the whole loop.
 
 Each skill also runs on its own. Name your cross-family reviewer and its
 fallbacks in your `AGENTS.md` or `CLAUDE.md`, or pass `reviewer=` to `deliver`.
