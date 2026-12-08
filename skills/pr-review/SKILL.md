@@ -35,11 +35,11 @@ Priority follows exposure:
 - **P0:** normal use breaks the build or the release, loses data, or lets a realistic attacker in.
 - **P1:** a normal user path or a realistic attacker hits it, with a serious result.
 - **P2:** a real case with less reach or a milder result: an uncommon user path, or risky new logic with no test.
-- **P3:** optional: a contrived race, an input only first-party code sends, a rare edge, a convention. P3s go in the review body as optional, never as inline threads.
+- **P3:** optional: a contrived race, an input only first-party code sends, a rare edge, a convention.
 
 ## 1. Pin the review
 
-Fetch the PR's description, base and head SHAs, commits, changed files, checks, and existing reviews and comments. Review the exact head; use an isolated checkout when the working tree has uncommitted changes. Pin the comparison: `git diff <base>...<head>` and `git log <base>..<head> --oneline`. Confirm the diff is non-empty.
+Pin the base and head SHAs and review that exact head (`git diff <base>...<head>`). Use an isolated checkout when the working tree has uncommitted changes.
 
 ## 2. Gather sources
 

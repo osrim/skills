@@ -38,7 +38,7 @@ Skip a thread whose latest comment opens with the signature (an earlier answer),
 
 ## 2. Decide each comment
 
-Read the commented code at the PR head and the code it connects to, and check each claim yourself: the reviewer's priority and confidence are not evidence. Triage before you fix. Risk is likelihood times impact, judged against the `## Usage model` section of the repo's `AGENTS.md`, and every line has a cost of carry: a fix must cost less than the risk it removes, so Decline and Defer are normal outcomes.
+Check each claim yourself: the reviewer's priority and confidence are not evidence. Risk is likelihood times impact, judged against the `## Usage model` section of the repo's `AGENTS.md`, and every line has a cost of carry: a fix must cost less than the risk it removes, so Decline and Defer are normal outcomes.
 
 Give every comment on the work list one outcome, with its evidence: code path, rule, spec line, or check output. Comments that raise the same issue share one fix, and each gets its own reply.
 
@@ -48,7 +48,7 @@ Give every comment on the work list one outcome, with its evidence: code path, r
 - **Answer:** the comment asks a question.
 - **Ask:** the right fix needs a decision that belongs to the user (behavior change, public API, schema, security), or a P2 or P3 fix needs a new module, dependency, or shared component. Record the question and the option you recommend, leave the thread unreplied so the next run collects it again, and go on with the rest.
 
-Make each Fix the smallest change that resolves the comment, in the repo's standards, and prefer one that deletes code. Validate at the edge and trust internal types and first-party callers: prefer a design that makes the bad case impossible, otherwise leave a `shortcut:` comment that names the limit. Write one good test per behavior fix, not one per comment. When a fix spawns its third follow-up comment, step back to a simpler design.
+Make each Fix the smallest change that resolves the comment, and prefer one that deletes code. Validate at the edge and trust internal types and first-party callers: prefer a design that makes the bad case impossible, otherwise leave a `shortcut:` comment that names the limit. Write one good test per behavior fix, not one per comment. When a fix spawns its third follow-up comment, step back to a simpler design.
 
 The step is done when every comment on the work list has one outcome.
 
@@ -61,8 +61,6 @@ With `draft`, leave the fixes uncommitted and go to step 4.
 Commit the fixes, calling the Skill tool with `commit-message` before each commit, and record which commit fixes which comment. Push to the PR branch with a plain `git push`. If the commit fails on signing, keep the fixes staged, report the exact error once, and stop before replying. If the push is rejected, stop and report: the remote moved, and integrating it is the user's call. The step is done when every Fix maps to a pushed commit.
 
 ## 4. Reply
-
-Every reply opens with the signature.
 
 - **Fix:** `Fixed in <short sha>: <what changed>.`
 - **Decline:** why, citing the evidence.
