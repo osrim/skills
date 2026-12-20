@@ -26,7 +26,7 @@ Count tickets after discovery. With one ticket in the plan, follow the builder's
 - **Wait by ending the turn.** After you start background work or a PR watch, end the turn; its completion brings you back. Every turn you take starts work, acts on a result, or reports one. When the harness cannot run a sub-agent in the background, run it in the foreground.
 - **Decide and record.** In a multi-ticket run the user is away after step 1. When a choice comes up that the tickets and specs leave open, take the option that best serves the spec's intent and the end user, and append it to `<notes>/decisions.md` as the PR or ticket, the question, the option taken, and what the alternative changes. You alone write that file, from the sub-agents' reports. A review comment is not such a choice: `address-review` triages it.
 - **Park on schema, auth, or public API.** A choice in one of those areas that the tickets and specs leave open goes under `## Needs your answer` in `decisions.md` with a recommendation. Its ticket and every ticket it blocks leave the frontier, or its comment stays unreplied, and the rest of the run goes on.
-- **Covering checks.** Builders and fix rounds run only the typecheck, the lint, and the tests that exercise the changed files. CI runs the full suite on every push, and step 9 fixes what it finds.
+- **Covering checks.** Builders and fix rounds run only the typecheck, the lint, and the tests that exercise the changed files. [BUILD.md](BUILD.md) gets the full suite green before review, and step 9 fixes what CI finds later.
 - **Fall back.** When a provider reports a usage limit, start the remaining sub-agents on the model fallback the user's instructions name, and check that the reviewer is still a different family from the builder. When a reviewer fails, retry it once, then move to the next reviewer on the list.
 
 ## 1. Preflight
@@ -47,7 +47,7 @@ Continue [BUILD.md](BUILD.md) from the graph you read in preflight. Before marki
 
 ## 3. Review on another family
 
-For each ready PR, start a reviewer with [REVIEW-BRIEF.md](REVIEW-BRIEF.md). With `stack`, a layer's spec sources are its own ticket and its spec. Run the reviewers in parallel. The step is done when every PR has a review signed `🤖` by the reviewer (check with `gh api repos/<owner>/<repo>/pulls/<number>/reviews`), or every reviewer on the list has failed for it. A PR with no cross-family review gets one sub-agent on your own model with the same brief, and step 8 flags it.
+For each ready PR, start a reviewer with [REVIEW-BRIEF.md](REVIEW-BRIEF.md). With `stack`, a layer's spec sources are its own ticket and its spec, and the top layer's reviewer also reads the whole stack's diff. Run the reviewers in parallel. The step is done when every PR has a review signed `🤖` by the reviewer (check with `gh api repos/<owner>/<repo>/pulls/<number>/reviews`), or every reviewer on the list has failed for it. A PR with no cross-family review gets one sub-agent on your own model with the same brief, and step 8 flags it.
 
 ## 4. Address the review
 

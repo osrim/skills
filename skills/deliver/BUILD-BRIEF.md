@@ -15,12 +15,13 @@ All work happens there. <Earlier commits on the branch, when it was reused.>
 1. Confirm the worktree is based on the integration branch. Move the ticket
    to In Progress with the tracker's workflow and state its title.
 2. Call the Skill tool with `tdd` and build the ticket. The seams the ticket
-   or its spec names are confirmed. Where they name none, choose the seams
-   and list them in your report.
+   or its spec names are confirmed. Where they name none, choose them: an
+   existing seam before a new one, at the highest point that shows the
+   behavior, as few as possible.
 3. Run the covering checks from checks.md as you go, and once after your last
    change: the typecheck, the lint, and the tests that exercise the files you
-   changed. The full suite belongs to CI. The checks that need a running app
-   (the browser suite, a UI check) belong to the orchestrator.
+   changed. The full suite and the checks that need a running app (the
+   browser suite, a UI check) belong to the orchestrator.
 4. Before every commit, call the Skill tool with `commit-message`. Commit on
    your branch. When a commit fails on signing, keep the changes staged,
    retry once, and report the exact error.
@@ -30,17 +31,20 @@ All work happens there. <Earlier commits on the branch, when it was reused.>
 You are done at step 5. The orchestrator merges your branch, pushes, and
 opens the PR.
 
-Judgement: risk is likelihood times impact, judged against the `## Usage
-model` section of the repo's AGENTS.md. Every line has a cost of carry: build
-the smallest thing the ticket needs, prefer deleting code, and add a module,
-dependency, or shared component only when the ticket needs one. Validate at
-the edges and trust internal types and first-party callers; where no design
-makes a bad case impossible, leave a `shortcut:` comment that names its limit.
+Judgement: choose the design that best serves the ticket's intent and the end
+user, as if the requirement had been there from the start. Weigh the
+complexity it leaves behind, not build time, diff size, or closeness to
+today's code. Then make the smallest change that fully reaches that design,
+with no extra features. Validate at the edges, trust internal types and
+first-party callers, and prefer a design that makes a bad case impossible.
+Risk is likelihood times impact, judged against the `## Usage model` section
+of the repo's AGENTS.md.
 
 Decisions: your report is your only channel to the user. When the ticket and
 its spec leave a choice open, take the option that best serves the spec's
-intent and the end user, and go on.
-When that choice is about schema, auth, or public API, commit what you have,
+intent and the end user, and go on. A new dependency and a limit you leave
+in the code are decisions too: report them with the alternatives.
+When a choice is about schema, auth, or public API, commit what you have,
 stop, and report the question with your recommendation.
 
 You may start sub-agents, each with a fresh context window.
@@ -48,6 +52,6 @@ You may start sub-agents, each with a fresh context window.
 Report the head commit and each covering check's result. For each acceptance
 criterion, point to the evidence (such as the test that failed before and
 passes now, by file and name) or say what remains unverified. Include the
-seams you chose, anything left undone and each decision as "question, option
-taken, what the alternative changes".
+seams you chose, with what each catches and misses, anything left undone, and
+each decision as "question, option taken, what the alternative changes".
 ```

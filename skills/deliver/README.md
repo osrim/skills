@@ -15,18 +15,18 @@ flowchart TD
   preflight -- PR list --> review
 
   subgraph S2["Step 2: Build, BUILD.md"]
-    plan["Plan: tickets, integration branches, run notes"] --> looks["Show each visual ticket's look"]
+    plan["Plan: tickets, integration branches, run notes"] --> looks["Show each visual ticket's looks"]
     plan --> frontier{"Frontier empty and<br/>no builder running?"}
-    looks -. user approves .-> frontier
+    looks -. user approves or picks .-> frontier
     frontier -- no --> builders["Start a builder per frontier ticket<br/>BUILD-BRIEF.md, own worktree, tdd"]
     builders --> record["Check evidence per criterion,<br/>record decisions and unfinished work"]
     record -- completed --> merge["Merge each finished ticket, push,<br/>open the draft PR"]
     record -- parked or failed --> frontier
     merge --> frontier
     frontier -- yes --> check{"Does the tracker match the plan and evidence?"}
-    check -- missed eligible tickets --> plan
+    check -- missed tickets or uncovered requirements --> plan
     check -- lookup failed --> held["Keep affected PRs in draft and report why"]
-    check -- verified --> tests["Full suite when CI lacks it"] --> finish{"Do PRs close only completed work?"}
+    check -- verified --> tests["Full suite green, in CI or locally"] --> finish{"Do PRs close only completed work?"}
     finish -- no --> held
   end
 

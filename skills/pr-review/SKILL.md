@@ -26,16 +26,16 @@ Without `draft`, the user's request authorizes publishing. Publish after verific
 
 - **Better, not perfect.** A change that clearly improves the code is ready. (Google, "The Standard of Code Review")
 - **Risk is likelihood times impact,** judged against the usage model from step 2. (OWASP risk rating)
-- **Every line has a cost of carry.** Ask for a fix only when it costs less than the risk it removes. (Fowler, "Yagni")
-- **Flag what the author would fix if they knew.** A reproducible case alone is not enough: someone has to hit it. Prefer no findings over weak ones. (Codex review rubric)
-- **Leave the mechanical to tools.** Skip what a linter or formatter could check. Ask for a split only when a function mixes jobs, never for its length. A `shortcut:` comment that names its limit is a decision, not a finding, unless the usage model already crosses that limit.
+- **Every line has a cost of carry.** Ask for a fix only when the complexity it leaves behind costs less than the problem it removes. (Fowler, "Yagni")
+- **Flag what the author would fix if they knew.** A reproducible bug alone is not enough: someone has to hit it. Prefer no findings over weak ones. (Codex review rubric)
+- **Leave the mechanical to tools.** Skip what a linter or formatter could check. Ask for a split only when a function mixes jobs, never for its length.
 
-Priority follows exposure:
+Priority follows exposure, and for a spec or design finding, the cost of leaving it:
 
 - **P0:** normal use breaks the build or the release, loses data, or lets a realistic attacker in.
 - **P1:** a normal user path or a realistic attacker hits it, with a serious result.
-- **P2:** a real case with less reach or a milder result: an uncommon user path, or risky new logic with no test.
-- **P3:** optional: a contrived race, an input only first-party code sends, a rare edge, a convention.
+- **P2:** a real case with less reach or a milder result: an uncommon user path, risky new logic with no test, a spec requirement missed or exceeded, a broken repo design rule, or a smell that makes a named later change harder.
+- **P3:** optional: a contrived race, an input only first-party code sends, a rare edge, a naming or comment convention.
 
 ## 1. Pin the review
 
@@ -46,7 +46,7 @@ Pin the base and head SHAs and review that exact head (`git diff <base>...<head>
 The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
 
 - **Spec:** the `spec=` sources; else issues referenced in the PR description and commits (fetched with the tracker's workflow), linked PRs, and matching files under `docs/`, `specs/` or `.scratch/`. Record each source and, for an issue, its parent. With no spec, say so in the review body and the report.
-- **Standards:** the `AGENTS.md`, `CLAUDE.md`, and contribution guides that apply to the changed files, and the docs they reference.
+- **Standards:** every file that documents how code should be written, including `AGENTS.md`, `CLAUDE.md`, `CODING_STANDARDS.md`, and `CONTRIBUTING.md` when they exist, and the docs they reference. Keep the rules that apply to the changed files.
 - **Usage model:** the `## Usage model` section of the repo's `AGENTS.md`: users, clients, trust boundaries, scale. Without one, infer it from the README and deploy config, and name the load you assume in the review body.
 
 ## 3. Review
@@ -59,12 +59,13 @@ You are the one reviewer. Read the diff, then the code it connects to: callers, 
 - **Load:** work that grows faster than its input, at the scale the usage model names, or on hostile input where the code reads untrusted data.
 - **Tests:** risky new logic (a parser, a security check, a bug fix) with no test that fails when it breaks.
 - **Standards:** a documented repo rule the diff breaks.
+- **Design:** a Fowler smell the diff introduces (Mysterious Name, Duplicated Code, Feature Envy, Data Clumps, Primitive Obsession, Repeated Switches, Shotgun Surgery, Divergent Change, Speculative Generality, Message Chains, Middle Man, Refused Bequest). A repo rule overrides a smell.
 
-Every finding names who hits it in normal use, how often, and what happens if it is skipped. A finding with no answer for who hits it is P3 or no finding. The step is done when you have read every changed file and each finding has those three answers.
+Every finding names who pays for it and what happens if it is skipped: the user or attacker who hits it and how often, the requirement it misses or exceeds, or the later change it makes harder. A finding nobody pays for is P3 or no finding. The step is done when you have read every changed file and each finding has those answers.
 
 ## 4. Verify
 
-For each finding, confirm the code path, the case, the consequence, and any cited rule or spec line, using the narrowest check or existing CI evidence. Reproduce a case with a test or a one-off script when that is cheap. Deployment findings need evidence from the service lifecycle, pipeline, or plan; a rollout prerequisite the PR already states is not an omission. Drop what the check does not confirm, then set each finding's priority by its exposure. The step is done when every finding is confirmed with a priority, or dropped.
+For each finding, confirm the code path, the case, the consequence, and any cited rule or spec line, using the narrowest check or existing CI evidence. Reproduce a case with a test or a one-off script when that is cheap. Deployment findings need evidence from the service lifecycle, pipeline, or plan; a rollout prerequisite the PR already states is not an omission. Drop what the check does not confirm, then set each finding's priority. The step is done when every finding is confirmed with a priority, or dropped.
 
 ## 5. Write comments
 
@@ -73,7 +74,7 @@ Match [the reference review](EXAMPLE-REVIEW.md). An inline comment, for P0 to P2
 ```text
 [P1] Imperative title naming the fix
 
-<Who hits it, how often, and what goes wrong, with the evidence: the code path, the spec line, or the rule.> <The smallest fix, preferring one that deletes code.> <What happens if it is skipped.>
+<Who pays and what goes wrong, with the evidence: the code path, the spec line, the rule, or the smell.> <The fix that removes the cause.> <What happens if it is skipped.>
 ```
 
 The first line is plain text. Each comment is one paragraph, stands alone on its hunk, and names repository paths and symbols. Write each P3 as one line for the review body: `path:line`, the fix, and why it may be worth it.
