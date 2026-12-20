@@ -38,7 +38,7 @@ Skip a thread whose latest comment opens with the signature (an earlier answer),
 
 ## 2. Decide each comment
 
-Check each claim yourself: the reviewer's priority and confidence are not evidence. Risk is likelihood times impact, judged against the `## Usage model` section of the repo's `AGENTS.md`, or without one, the load the review assumed, and every line has a cost of carry: a fix must cost less than the risk it removes, so Decline and Defer are normal outcomes.
+Check each claim yourself: the reviewer's priority and confidence are not evidence. Risk is likelihood times impact, judged against the `## Usage model` section of the repo's `AGENTS.md`, or without one, the load the review assumed, and it includes the later change a bad design makes harder. Cost is the complexity a fix leaves behind, not its time or diff size. A fix must cost less than the risk it removes, so Decline and Defer are normal outcomes.
 
 Give every comment on the work list one outcome, with its evidence: code path, rule, spec line, or check output. Comments that raise the same issue share one fix, and each gets its own reply.
 
@@ -46,9 +46,9 @@ Give every comment on the work list one outcome, with its evidence: code path, r
 - **Decline:** the comment is wrong, out of scope, conflicts with the spec or a repo rule, or guards a case the usage model rules out, such as an internal type or a first-party caller.
 - **Defer:** the comment holds, but the fix costs more than the risk it removes. Name both.
 - **Answer:** the comment asks a question.
-- **Ask:** the right fix needs a decision that belongs to the user (behavior change, public API, schema, security), or a P2 or P3 fix needs a new module, dependency, or shared component. Record the question and the option you recommend, leave the thread unreplied so the next run collects it again, and go on with the rest.
+- **Ask:** the right fix needs a decision that belongs to the user (behavior change, public API, schema, security). Record the question and the option you recommend, leave the thread unreplied so the next run collects it again, and go on with the rest.
 
-Make each Fix the smallest change that resolves the comment, and prefer one that deletes code. Validate at the edge and trust internal types and first-party callers: prefer a design that makes the bad case impossible, otherwise leave a `shortcut:` comment that names the limit. Write one good test per behavior fix, not one per comment. When a fix spawns its third follow-up comment, step back to a simpler design.
+Make each Fix the smallest change that removes the cause, wherever the cause is. Validate at the edge, trust internal types and first-party callers, and prefer a design that makes the bad case impossible. Write one good test per behavior fix, not one per comment, and watch it fail without the fix. When a fix spawns its third follow-up comment, step back to a simpler design.
 
 The step is done when every comment on the work list has one outcome.
 
