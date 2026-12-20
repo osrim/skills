@@ -38,7 +38,8 @@ the edges and trust internal types and first-party callers; where no design
 makes a bad case impossible, leave a `shortcut:` comment that names its limit.
 
 Decisions: your report is your only channel to the user. When the ticket and
-its spec leave a choice open, take the most conservative option and go on.
+its spec leave a choice open, take the option that best serves the spec's
+intent and the end user, and go on.
 When that choice is about schema, auth, or public API, commit what you have,
 stop, and report the question with your recommendation.
 
