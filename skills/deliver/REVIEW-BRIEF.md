@@ -10,6 +10,9 @@ Call the Skill tool with `pr-review`, passing the PR and these spec sources:
 <Step 5 only: pass verify=<head SHA of the earlier review> as well.>
 Those files hold the issues' text: make no tracker calls for them. Publish
 the review.
+<Top layer of a stack only: also read the whole stack's diff, `git diff
+<stack base>...<head>`, for smells that cross layers, such as duplicated code,
+and report each one on this PR.>
 
 The checks that need a running app run once per PR, later, owned by
 <owner from preflight.md>. Drop a finding that says they are missing.
