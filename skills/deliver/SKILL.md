@@ -17,14 +17,14 @@ You are the **orchestrator**. Each spec's tickets build in parallel and land on 
 
 The user's request authorizes creating branches and worktrees, pushing, opening PRs, moving tickets to In Progress, and everything `pr-review` and `address-review` authorize. Merging stays with the user.
 
-Start every sub-agent with a fresh context window, in its PR's worktree, with the brief the step names. Before every commit, call the Skill tool with `commit-message`; before `gh pr create` or `gh pr edit --body`, call it with `pr-description`, passing the PR's base and its tickets' evidence files.
+Start every sub-agent with a fresh context window, in its PR's worktree, with the brief the step names. Before every commit, call the Skill tool with `commit-message`. Before creating or updating a PR body, call the Skill tool with `pr-description`, passing the PR's base, its tickets' evidence files and the issues it may close.
 
-With one ticket in the run, you do the work yourself, following the brief a sub-agent would get, so the user watches it and can steer it, and you ask each question as it comes up.
+Count tickets after discovery. With one ticket in the plan, follow the builder's brief yourself so the user can steer the work and answer questions as they come up.
 
 ## Run rules
 
 - **Wait by ending the turn.** After you start background work or a PR watch, end the turn; its completion brings you back. Every turn you take starts work, acts on a result, or reports one. When the harness cannot run a sub-agent in the background, run it in the foreground.
-- **Decide and record.** The user is away after step 1: put no question to them. When a choice comes up that the tickets and specs leave open, take the recommended or most conservative option and append it to `<notes>/decisions.md` as the PR or ticket, the question, the option taken, and what the alternative changes. You alone write that file, from the sub-agents' reports. A review comment is not such a choice: `address-review` triages it.
+- **Decide and record.** In a multi-ticket run the user is away after step 1. When a choice comes up that the tickets and specs leave open, take the recommended or most conservative option and append it to `<notes>/decisions.md` as the PR or ticket, the question, the option taken, and what the alternative changes. You alone write that file, from the sub-agents' reports. A review comment is not such a choice: `address-review` triages it.
 - **Park on schema, auth, or public API.** A choice in one of those areas that the tickets and specs leave open goes under `## Needs your answer` in `decisions.md` with a recommendation. Its ticket and every ticket it blocks leave the frontier, or its comment stays unreplied, and the rest of the run goes on.
 - **Covering checks.** Builders and fix rounds run only the typecheck, the lint, and the tests that exercise the changed files. CI runs the full suite on every push, and step 9 fixes what it finds.
 - **Fall back.** When a provider reports a usage limit, start the remaining sub-agents on the model fallback the user's instructions name, and check that the reviewer is still a different family from the builder. When a reviewer fails, retry it once, then move to the next reviewer on the list.
@@ -33,7 +33,7 @@ With one ticket in the run, you do the work yourself, following the brief a sub-
 
 Run each check while the user is still here, and stop with the failing check when one fails:
 
-- **Tracker:** read one issue of the source through the tracker's workflow.
+- **Tracker:** for issue sources, run [discovery](BUILD.md#1-plan) now. List each issue's children before deciding it is a ticket, even for a single ID. On Linear, use `list_issues(parentId: …)`. Show how many tickets you can build out of all open tickets and name each exclusion with its reason while the user is here. For a PR list, check access to the linked issues instead.
 - **GitHub:** `gh auth status` passes.
 - **Reviewer:** resolve the reviewer list. Drop each entry of your own model family, then start a child on the first entry with the harness's cross-provider delegation, briefed to reply with its model name. Take the first entry that answers. With no entry left, ask the user for a reviewer. This also proves that sub-agents start.
 - **PR watch:** record whether the harness has one.
@@ -43,7 +43,7 @@ Create the run notes directory outside the repo, in the harness's scratch direct
 
 ## 2. Build
 
-Follow [BUILD.md](BUILD.md): it plans the integration branches, shows the user the visual tickets' looks, builds the frontier, and opens the PRs. Start step 3 for a PR as soon as it is ready. The step is done when BUILD.md's completion criterion holds.
+Continue [BUILD.md](BUILD.md) from the graph you read in preflight. Before marking a PR ready, recheck the requested scope against the tracker and verify which issues merging will close. Only ready PRs enter steps 3 to 7 and 9. Include every draft in step 8.
 
 ## 3. Review on another family
 
@@ -78,6 +78,8 @@ The step is done when every PR has a dev server URL, or the exact command when t
 
 ## 8. Report
 
+**Lead every handoff, including the final CI result, with coverage of the user's request.** For each spec in scope, count tickets implemented on the branch or stack out of all open tickets discovered, including exclusions. Name any remaining requirements and say whether merging will close the spec. For example, **Partial delivery. 1 of 8 tickets implemented. 7 need triage. The spec stays open.** Report unknown coverage when discovery failed. For a ticket or PR list, report only the requested items.
+
 Report without waiting for CI. For each integration branch, give its PRs (with `stack`, in merge order), their worktrees, the dev server URL, and a table of ticket, parent spec, state (merged, parked, failed, or waiting on a look), and merge commit. For each PR, give the reviewer and its findings per priority, the `address-review` outcomes (fix, decline, defer, answer) and the optional findings left for the user, the verification result, and the checks (passed, pending, or failed, from `gh pr checks <pr>`). Then list what waits on the user:
 
 - The manual checklist from step 7.
@@ -89,4 +91,6 @@ End with `decisions.md` in full, `## Needs your answer` first. Running `deliver`
 
 ## 9. Watch the checks
 
-Watch the required checks on every PR's head with the harness's PR watch. Without one, read `gh pr checks <pr>` once, report it, and stop. For each PR with a failed check, dispatch one sub-agent in its worktree to read the failing log, fix the cause, run the check locally, and push with a plain `git push`; with `stack`, run step 6 after the fixes. The step is done when every required check passes, or each PR has had one fix round. Then stop the watch and post a one-line result per PR, naming the checks still failing, followed by `decisions.md` in full.
+Watch the required checks on every PR's head with the harness's PR watch. Without one, read `gh pr checks <pr>` once. For each watched PR with a failed check, dispatch one sub-agent in its worktree to read the failing log, fix the cause, run the check locally, and push with a plain `git push`. With `stack`, run step 6 after the fixes. Stop the watch when every required check passes or each failing PR has had one fix round.
+
+In either case, repeat step 8's coverage and gaps first, then give one line per PR naming any pending or failed checks, followed by `decisions.md` in full. A partial delivery stays partial even when CI passes.

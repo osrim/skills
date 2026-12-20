@@ -6,17 +6,19 @@ Agent skills that I use every day.
 
 | Skill | What it does |
 | --- | --- |
-| [`deliver`](skills/deliver/SKILL.md) | Runs the whole flow below for a spec, a ticket, a milestone, or a project, without stopping for questions: preflight, build every unblocked ticket at once in its own worktree (one PR per spec, or with `stack`, one stacked PR per ticket), review on another model family, address every comment once review bots finish, have the reviewer verify the fixes, check the running app, report with the decisions it took, and fix failing checks. |
+| [`deliver`](skills/deliver/SKILL.md) | Reads the full ticket graph for a spec, ticket, milestone or project. Builds eligible tickets in parallel as their blockers land, opens one PR per spec or a stack, gets a cross-family review, addresses comments, verifies fixes, checks the app and CI, and reports what remains. |
 | [`pr-review`](skills/pr-review/SKILL.md) | Reviews a GitHub PR against its spec, the repo's standards, and the repo's usage model, ranks each finding by who hits it in normal use, then publishes inline comments, with minor ones listed as optional. Based on Matt Pocock's [`code-review`](https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md). |
 | [`address-review`](skills/address-review/SKILL.md) | Works through a PR's open review comments from models, bots, and people: weighs each by risk, fixes what is worth its cost, declines or defers the rest with evidence, and replies to each thread, signed with the model. |
 
 ### How they fit
 
-`deliver` covers the build and review steps of Matt Pocock's main flow: his
-`implement-spec` for each spec, plus a cross-family review, review comments,
-and CI. With `stack`, each ticket gets its own PR on top of the one below it,
-so you review and merge a spec layer by layer. It uses his words: a spec is
-what `to-spec` publishes, and a ticket is what `to-tickets` splits it into.
+`deliver` follows Matt Pocock's [`implement-spec`](https://github.com/mattpocock/skills/tree/main/skills/engineering/implement-spec)
+for each spec and adds cross-family PR review, comment handling and CI.
+It reads the whole ticket graph before building and checks it against the
+tracker again before marking PRs ready. Tickets that need triage stay in
+the count. A partial delivery leaves the spec open and reports what remains,
+even when CI passes. With `stack`, each ticket gets its own PR on top of
+the one below it, so you review and merge a spec layer by layer.
 
 ```text
 grill-with-docs → to-spec → to-tickets → deliver
