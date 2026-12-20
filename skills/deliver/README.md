@@ -7,23 +7,31 @@ flowchart TD
   source([Spec, ticket, milestone, project, or PR list]) --> preflight
 
   subgraph S1["Step 1: Preflight"]
-    preflight{"Tracker, GitHub, cross-family reviewer,<br/>PR watch, and app access checked?"}
+    preflight{"All child lists read, exclusions reported,<br/>GitHub, reviewer, PR watch and app access checked?"}
   end
   preflight -- a check fails --> halt([Stop with the failing check])
-  preflight -- yes --> plan
+  preflight -- no eligible tickets --> empty([Report what remains and why])
+  preflight -- eligible work --> plan
+  preflight -- PR list --> review
 
   subgraph S2["Step 2: Build, BUILD.md"]
     plan["Plan: tickets, integration branches, run notes"] --> looks["Show each visual ticket's look"]
     plan --> frontier{"Frontier empty and<br/>no builder running?"}
     looks -. user approves .-> frontier
     frontier -- no --> builders["Start a builder per frontier ticket<br/>BUILD-BRIEF.md, own worktree, tdd"]
-    builders --> merge["Merge each finished ticket, push,<br/>open the draft PR"]
-    merge --> record["Record decisions, park questions,<br/>fail tickets with no commit"]
-    record --> frontier
-    frontier -- yes --> finish["Full suite when CI lacks it,<br/>PR bodies, mark PRs ready"]
+    builders --> record["Check evidence per criterion,<br/>record decisions and unfinished work"]
+    record -- completed --> merge["Merge each finished ticket, push,<br/>open the draft PR"]
+    record -- parked or failed --> frontier
+    merge --> frontier
+    frontier -- yes --> check{"Does the tracker match the plan and evidence?"}
+    check -- missed eligible tickets --> plan
+    check -- lookup failed --> held["Keep affected PRs in draft and report why"]
+    check -- verified --> tests["Full suite when CI lacks it"] --> finish{"Do PRs close only completed work?"}
+    finish -- no --> held
   end
 
-  finish --> review
+  held --> report
+  finish -- mark safe PRs ready --> review
 
   subgraph S3["Steps 3 to 5: Review"]
     review["Step 3: pr-review by another model family<br/>REVIEW-BRIEF.md"] --> address["Step 4: address-review triages every comment<br/>ADDRESS-BRIEF.md"]
@@ -52,13 +60,14 @@ flowchart TD
   suite --> report
   checklist --> report
 
-  report["Step 8: Report, then decisions.md in full"] --> watch
+  report["Step 8: Lead with coverage and gaps,<br/>then PR status and decisions.md"] -- ready PRs --> watch
 
   subgraph S9["Step 9: Watch the checks"]
-    watch{"Required checks pass?<br/>No PR watch: read once and stop"}
+    watch{"Required checks pass?"}
     watch -- no --> fixround["One fix round per failing PR,<br/>with stack, step 6 again"]
   end
 
   fixround --> result
-  watch -- yes --> result([One-line result per PR, then decisions.md])
+  watch -- no watch, read once --> result
+  watch -- yes --> result([Repeat coverage and gaps, then PR checks and decisions.md])
 ```
