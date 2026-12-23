@@ -6,7 +6,7 @@ Agent skills that I use every day.
 
 | Skill | What it does |
 | --- | --- |
-| [`deliver`](skills/deliver/SKILL.md) | Reads the full ticket graph for a spec, ticket, milestone or project. Builds eligible tickets in parallel as their blockers land, opens one PR per spec or a stack, gets a cross-family review, addresses comments, verifies fixes, checks the app and CI, and reports what remains. |
+| [`deliver`](skills/deliver/SKILL.md) | Reads the full ticket graph for a spec, ticket, milestone or project. Builds eligible tickets in parallel as their blockers land, opens one PR per spec or a stack, gets a cross-family review, addresses comments, verifies fixes, checks the app, adds before and after screenshots of visual changes to the PR, watches CI, and reports what remains. |
 | [`pr-review`](skills/pr-review/SKILL.md) | Reviews a GitHub PR against its spec, the repo's standards, and the repo's usage model, ranks each finding by who pays for leaving it, then publishes inline comments, with minor ones listed as optional. Based on Matt Pocock's [`code-review`](https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md). |
 | [`address-review`](skills/address-review/SKILL.md) | Works through a PR's open review comments from models, bots, and people: weighs each by risk, fixes what is worth its cost, declines or defers the rest with evidence, and replies to each thread, signed with the model. |
 
