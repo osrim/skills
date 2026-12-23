@@ -54,10 +54,11 @@ flowchart TD
   subgraph S7["Step 7: Running app"]
     server["Start the dev server per PR"] --> owner{"App checks yours?"}
     owner -- yes --> suite["Browser suite and UI check,<br/>a sub-agent fixes the failures,<br/>with stack, step 6 again"]
+    suite --> shots["Screenshots of each changed screen in the PR body,<br/>before and after, or after alone for a new screen"]
     owner -- no --> checklist["Write the manual checklist"]
   end
 
-  suite --> report
+  shots --> report
   checklist --> report
 
   report["Step 8: Lead with coverage and gaps,<br/>then PR status and decisions.md"] -- ready PRs --> watch

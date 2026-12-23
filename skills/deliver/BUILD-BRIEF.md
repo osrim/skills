@@ -20,8 +20,8 @@ All work happens there. <Earlier commits on the branch, when it was reused.>
    behavior, as few as possible.
 3. Run the covering checks from checks.md as you go, and once after your last
    change: the typecheck, the lint, and the tests that exercise the files you
-   changed. The full suite and the checks that need a running app (the
-   browser suite, a UI check) belong to the orchestrator.
+   changed. The full suite and the work that needs a running app (the
+   browser suite, a UI check, screenshots) belongs to the orchestrator.
 4. Before every commit, call the Skill tool with `commit-message`. Commit on
    your branch. When a commit fails on signing, keep the changes staged,
    retry once, and report the exact error.

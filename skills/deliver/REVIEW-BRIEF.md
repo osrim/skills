@@ -14,8 +14,9 @@ the review.
 <stack base>...<head>`, for smells that cross layers, such as duplicated code,
 and report each one on this PR.>
 
-The checks that need a running app run once per PR, later, owned by
-<owner from preflight.md>. Drop a finding that says they are missing.
+The checks that need a running app, and the screenshots, come once per PR,
+later, owned by <owner from preflight.md>. Drop a finding that says they are
+missing.
 
 Report: the review URL, the head SHA reviewed, the finding count per
 priority, optional P3s included, and on a verify, the threads resolved and

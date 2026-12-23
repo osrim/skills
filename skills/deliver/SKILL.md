@@ -72,19 +72,26 @@ For each PR, at its final head, in its worktree, one PR at a time (with `stack`,
 
 1. Start the dev server from `checks.md` on a port of its own, in the background, and leave it running for the user.
 2. When the app checks are yours, run the browser suite once and the repo's UI check on the screens the PR's tickets change, and record each failure with its ticket. Dispatch one sub-agent to fix the failures on the PR (with `stack`, on the lowest layer that causes each one), run the covering checks, and push. With `stack`, run step 6 again.
-3. When their owner is `manual, user`, write the checklist: each screen the tickets change, and what to confirm on it.
+3. When the app checks are yours and the PR changes what a screen looks like (layout, a component, styling, or on-screen copy), take **screenshots** after the last fix is pushed, and save them under `<notes>/screenshots/<pr>/`:
+   - **After:** each changed screen or state, at the PR's head.
+   - **Before:** the same screen or state, viewport, and data, from a dev server you run in a temporary worktree at the PR's merge base. Stop that server and remove the worktree afterwards. A screen the PR adds has an after alone.
+   - With `stack`, do this for every layer that changes a screen, from the layer's own worktree, with the layer below as its before.
 
-The step is done when every PR has a dev server URL, or the exact command when the server would not start, and either a result for the app checks or a checklist.
+   Show only test data. Open each image to check that it shows the change, then put them all in the PR body: call the Skill tool with `pr-description`, passing the image paths, and update the PR.
+4. When their owner is `manual, user`, write the checklist: each screen the tickets change, what to confirm on it, and the screenshots to add to the PR.
+
+The step is done when every PR has a dev server URL, or the exact command when the server would not start, and either a result for the app checks or a checklist, and every PR that changes a screen shows its screenshots in its body or has a recorded reason.
 
 ## 8. Report
 
 **Lead every handoff, including the final CI result, with coverage of the user's request.** For each spec in scope, count tickets implemented on the branch or stack out of all open tickets discovered, including exclusions. Name any remaining requirements and say whether merging will close the spec. For example, **Partial delivery. 1 of 8 tickets implemented. 7 need triage. The spec stays open.** Report unknown coverage when discovery failed. For a ticket or PR list, report only the requested items.
 
-Report without waiting for CI. For each integration branch, give its PRs (with `stack`, in merge order), their worktrees, the dev server URL, and a table of ticket, parent spec, state (merged, parked, failed, or waiting on a look), and merge commit. For each PR, give the reviewer and its findings per priority, the `address-review` outcomes (fix, decline, defer, answer) and the optional findings left for the user, the verification result, and the checks (passed, pending, or failed, from `gh pr checks <pr>`). Then list what waits on the user:
+Report without waiting for CI. For each integration branch, give its PRs (with `stack`, in merge order), their worktrees, the dev server URL, and a table of ticket, parent spec, state (merged, parked, failed, or waiting on a look), and merge commit. For each PR, give the reviewer and its findings per priority, the `address-review` outcomes (fix, decline, defer, answer) and the optional findings left for the user, the verification result, its screenshots (shown inline where the harness can), and the checks (passed, pending, or failed, from `gh pr checks <pr>`). Then list what waits on the user:
 
 - The manual checklist from step 7.
 - Requested human reviewers who have not reviewed, bots that timed out, failed checks, and recorded conflicts.
 - PRs with no cross-family review.
+- PRs that change a screen and show no screenshots, with the reason and the path of any image that failed to upload.
 - The tickets still waiting on a look, each failed ticket with its reason and the tickets it blocks, the issues left out with their reasons, and the specs no planned ticket has as its parent.
 
 End with `decisions.md` in full, `## Needs your answer` first. Running `deliver` again on the same source builds the tickets the user has since answered or approved.
