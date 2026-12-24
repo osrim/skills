@@ -55,6 +55,7 @@ You are the one reviewer. Read the diff, then the code it connects to: callers, 
 
 - **Spec:** missing or partial requirements, unrequested scope, behavior the spec contradicts. When one source is the parent of another, such as a spec and its sub-issue, the sub-issue sets the PR's scope: grade against the requirements of the sub-issues among the sources and the decisions the spec records, and treat spec requirements that other sub-issues cover as out of scope.
 - **Correctness:** a wrong result or crash on a path users take, a caller the change breaks, a fix applied in one caller while the shared function stays broken.
+- **Left out:** a place that needs the same change and that the diff does not touch. Check each counterpart the repo's standards name, then search for others by the changed symbol, string, or pattern. A place that another sub-issue covers is out of scope.
 - **Risk:** untrusted input that crosses a trust boundary unchecked, leaked secrets, swallowed errors, data loss, third-party code shipped without the notice its license requires, a Merge danger in the PR description that calls a one-way change two-way.
 - **Load:** work that grows faster than its input, at the scale the usage model names, or on hostile input where the code reads untrusted data.
 - **Tests:** risky new logic (a parser, a security check, a bug fix) with no test that fails when it breaks.
@@ -84,7 +85,7 @@ The first line is plain text. Each comment is one paragraph, stands alone on its
 With `draft`, return the comments with their anchors and the optional list, and stop here.
 
 1. Drop findings that existing inline comments already cover (read every page). Re-read the head SHA; if it moved, review the new diff and revalidate the anchors.
-2. Anchor each P0 to P2 finding to the smallest changed range: head line numbers with `side: RIGHT` for added lines, `side: LEFT` for removed lines. A finding with no valid anchor goes in the review body, marked as unanchored.
+2. Anchor each P0 to P2 finding to the smallest changed range: head line numbers with `side: RIGHT` for added lines, `side: LEFT` for removed lines. Anchor a left-out place on the change it should match, and name its path in the comment. A finding with no valid anchor goes in the review body, marked as unanchored.
 3. Submit one review: `event: COMMENT`, the pinned `commit_id`, and one `comments` item per anchored finding (`path`, `line`, `side`, `body`, plus `start_line` and `start_side` for a range). Use a GitHub API tool, or write the payload to a JSON file and run `gh api repos/<owner>/<repo>/pulls/<number>/reviews --method POST --input <file>`. Review body: the signature `address-review` defines (`🤖 <your model display name>`), then the unanchored findings, the P3s under `Optional (P3):`, a missing spec, and the load you assumed when the repo has no usage model.
 4. Fetch the review's comments and check each body, path, anchor, and URL. Older API responses give `position` and `diff_hunk` in place of `line`. After a timeout, list existing reviews before a retry, so a retry never duplicates.
 
