@@ -1,3 +1,3 @@
 interface:
   display_name: "PR review"
-  short_description: "Review a PR by real-use risk and publish inline comments"
+  short_description: "Review a PR for spec fit, code quality, and simplicity, then publish feedback"

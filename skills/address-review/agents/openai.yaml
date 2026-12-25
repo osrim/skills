@@ -1,3 +1,3 @@
 interface:
   display_name: "Address review"
-  short_description: "Triage every open review comment on a PR, then fix, decline, defer, or answer it"
+  short_description: "Check PR feedback, fix or decline each finding, and reply on the PR"
