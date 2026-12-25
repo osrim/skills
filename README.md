@@ -6,9 +6,9 @@ Agent skills that I use every day.
 
 | Skill | What it does |
 | --- | --- |
-| [`deliver`](skills/deliver/SKILL.md) | Reads the full ticket graph for a spec, ticket, milestone or project. Builds eligible tickets in parallel as their blockers land, opens one PR per spec or a stack, gets a cross-family review, addresses comments, verifies fixes, checks the app, adds before and after screenshots of visual changes to the PR, watches CI, and reports what remains. |
-| [`pr-review`](skills/pr-review/SKILL.md) | Reviews a GitHub PR against its spec, the repo's standards, and the repo's usage model, ranks each finding by who pays for leaving it, then publishes inline comments, with minor ones listed as optional. Based on Matt Pocock's [`code-review`](https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md). |
-| [`address-review`](skills/address-review/SKILL.md) | Works through a PR's open review comments from models, bots, and people: weighs each by risk, fixes what is worth its cost, declines or defers the rest with evidence, and replies to each thread, signed with the model. |
+| [`deliver`](skills/deliver/SKILL.md) | Reads the full ticket graph for a spec, ticket, milestone or project. Builds eligible tickets in parallel as their blockers land, opens one PR per spec or a stack, runs up to three cross-family reviews per PR with a separate agent addressing feedback between reviews, checks the app, adds before and after screenshots of visual changes to the PR, watches CI, and reports what remains. |
+| [`pr-review`](skills/pr-review/SKILL.md) | Checks a GitHub PR against the spec when available, reviews code quality, looks for simpler solutions, and publishes comments on the PR. Based on Matt Pocock's [`code-review`](https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md). |
+| [`address-review`](skills/address-review/SKILL.md) | Checks feedback from reviewers, bots, and people. Fixes or declines each finding and explains the decision on the PR. |
 
 ### How they fit
 
@@ -28,15 +28,18 @@ grill-with-docs → to-spec → to-tickets → deliver
 deliver
 ├─ prototype         a mockup of each visual ticket, shown before its build
 ├─ tdd               per ticket, in parallel along the blocking edges
-├─ pr-review         public review by a model from another family, against
-│                    the spec and its tickets, then a check of the fixes
-└─ address-review    triages pr-review, review bots, and people, and fixes
-                     what is worth it
+├─ pr-review         a reviewer from another model family publishes feedback
+└─ address-review    a separate agent fixes or declines each finding
+
+pr-review → address-review → pr-review → address-review → pr-review
 ```
 
 Every commit goes through `commit-message`, and every PR body through
 `pr-description`. [The `deliver` README](skills/deliver/README.md) diagrams
 the whole loop.
+
+The loop stops early when there's nothing left to address or verify.
+After the third review, `deliver` reports any open findings for you.
 
 Each skill also runs on its own. Name your cross-family reviewer and its
 fallbacks in your `AGENTS.md` or `CLAUDE.md`, or pass `reviewer=` to `deliver`.
@@ -75,7 +78,7 @@ alongside the skills that use it:
 
 | Dependency | Used by | Required |
 | --- | --- | --- |
-| [`setup-matt-pocock-skills`](https://github.com/mattpocock/skills/tree/main/skills/engineering/setup-matt-pocock-skills) | `pr-review` and `deliver`, which read and update issues with the tracker workflow it configures. | Yes |
+| [`setup-matt-pocock-skills`](https://github.com/mattpocock/skills/tree/main/skills/engineering/setup-matt-pocock-skills) | `deliver`, which reads and updates issues with the tracker workflow it configures. | Yes |
 | [`tdd`](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd) | `deliver`, which builds each ticket with it. | Yes |
 | [`prototype`](https://github.com/mattpocock/skills/tree/main/skills/engineering/prototype) | `deliver`, which mocks up a visual ticket that carries no mockup. | For visual tickets |
 
